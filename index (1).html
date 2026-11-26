@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orchard Basket – Fresh fruit delivered</title>
+<meta name="description" content="Order fresh seasonal fruit by the kilo and get it delivered to your door.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍉</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d2a1b; --leaf:#2d6a3e; --leaf-dark:#1f4d2c; --mango:#ffb21f; --lychee:#ff6f8e;
+  --bg:#f5f8f1; --card:#ffffff; --muted:#5d6b5a; --line:#dfe7d8;
+  --display:'Bricolage Grotesque','Trebuchet MS',sans-serif; --body:'Figtree',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--body);background:var(--bg);color:var(--ink);line-height:1.55}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:var(--display);font-weight:800;font-size:1.35rem;color:var(--leaf-dark);text-decoration:none}
+nav{display:flex;gap:22px;align-items:center}
+nav a{color:var(--ink);text-decoration:none;font-weight:600}
+.cart-btn{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:600}
+.cart-btn span{background:var(--mango);color:var(--ink);border-radius:999px;padding:1px 9px;margin-left:6px}
+
+.hero{padding:64px 0 48px;display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,6vw,4.4rem);line-height:1.02;letter-spacing:-.02em}
+.hero p{margin:18px 0 26px;max-width:46ch;color:var(--muted);font-size:1.1rem}
+.btn{display:inline-block;background:var(--leaf);color:#fff;border:0;border-radius:12px;padding:13px 24px;font-weight:600;text-decoration:none}
+.btn:hover{background:var(--leaf-dark)}
+.crate{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:var(--mango);padding:18px;border-radius:28px;transform:rotate(2deg)}
+.crate div{background:rgba(255,255,255,.55);border-radius:16px;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(2rem,6vw,3.6rem)}
+
+.perks{display:flex;flex-wrap:wrap;gap:12px 32px;padding:18px 0;border-block:1px solid var(--line);color:var(--muted);font-weight:600}
+
+section{padding:56px 0}
+h2{font-family:var(--display);font-weight:800;font-size:2rem;letter-spacing:-.01em}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
+.chip{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:7px 16px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.card{background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.thumb{height:150px;display:grid;place-items:center;font-size:5rem}
+.info{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info h3{font-family:var(--display);font-size:1.2rem}
+.info small{color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px}
+.price{font-weight:600;font-size:1.1rem}
+.add{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:600}
+.add:hover{background:var(--leaf)}
+
+.about{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.about p{color:var(--muted);margin-top:12px}
+
+footer{background:var(--ink);color:#dfe7d8;padding:40px 0;margin-top:20px}
+footer a{color:var(--mango)}
+
+/* cart drawer */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:#fff;z-index:40;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{position:static;padding:0 20px;background:#fff}
+.drawer header .wrap{padding:0}
+.close{background:none;border:0;font-size:1.6rem}
+.items{flex:1;overflow:auto;padding:8px 20px}
+.item{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.item .em{font-size:2rem}
+.qty{display:flex;align-items:center;gap:8px;margin-top:4px}
+.qty button{width:28px;height:28px;border-radius:8px;border:1px solid var(--ink);background:#fff}
+.empty{color:var(--muted);padding:40px 0;text-align:center}
+.checkout{padding:16px 20px;border-top:1px solid var(--line);display:grid;gap:10px}
+.checkout input,.checkout textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
+.total{display:flex;justify-content:space-between;font-weight:600;font-size:1.15rem}
+.msg{color:#b3261e;font-size:.9rem;min-height:1.2em}
+
+@media(max-width:760px){
+  .hero,.about{grid-template-columns:1fr}
+  nav a{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top">Orchard Basket</a>
+    <nav>
+      <a href="#shop">Shop</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <button class="cart-btn" id="openCart" aria-label="Open cart">Cart<span id="count">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Fruit picked this week, at your door tomorrow.</h1>
+        <p>We buy straight from growers around Salem and Tamil Nadu, so what you order is ripe, fresh and fairly priced.</p>
+        <a class="btn" href="#shop">Shop fruit</a>
+      </div>
+      <div class="crate" aria-hidden="true">
+        <div>🥭</div><div>🍌</div><div>🍇</div><div>🍎</div><div>🍊</div><div>🍉</div>
+      </div>
+    </div>
+    <div class="perks">
+      <span>Free delivery above ₹500</span>
+      <span>Pay on delivery</span>
+      <span>Not happy? We refund.</span>
+    </div>
+  </div>
+
+  <section id="shop">
+    <div class="wrap">
+      <h2>Today’s fruit</h2>
+      <div class="filters" id="filters" role="group" aria-label="Filter fruit"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="about" style="background:#fff">
+    <div class="wrap about">
+      <div>
+        <h2>Grown close, sold fast</h2>
+        <p>Every morning we sort fruit by hand and pack it the same day. Nothing sits in cold storage for weeks.</p>
+      </div>
+      <div>
+        <p>Order by 6 pm and we deliver the next morning. Prices are per kilo and change with the season, so the list above is always the current price.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <p><strong>Orchard Basket</strong> · Salem, Tamil Nadu</p>
+    <p>Call or WhatsApp: <a href="tel:+910000000000">+91 00000 00000</a> · <a href="mailto:hello@orchardbasket.example">hello@orchardbasket.example</a></p>
+    <p style="margin-top:12px;font-size:.9rem">© <span id="year"></span> Orchard Basket</p>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true">
+  <header><div class="wrap"><h2 style="font-size:1.4rem">Your cart</h2><button class="close" id="closeCart" aria-label="Close cart">×</button></div></header>
+  <div class="items" id="items"></div>
+  <form class="checkout" id="checkout" novalidate>
+    <div class="total"><span>Total</span><span id="total">₹0</span></div>
+    <input id="name" placeholder="Your name" autocomplete="name">
+    <input id="phone" placeholder="Phone number" inputmode="tel" autocomplete="tel">
+    <textarea id="address" rows="2" placeholder="Delivery address"></textarea>
+    <div class="msg" id="msg" role="alert"></div>
+    <button class="btn" type="submit">Place order on WhatsApp</button>
+  </form>
+</aside>
+
+<script>
+// ---- Settings: change these ----
+const WHATSAPP_NUMBER = "910000000000"; // country code + number, no + or spaces
+const FREE_DELIVERY_ABOVE = 500;
+const DELIVERY_FEE = 40;
+
+// ---- Products (price is ₹ per kg) ----
+const PRODUCTS = [
+  {id:1,name:"Banganapalli mango",emoji:"🥭",price:140,cat:"Seasonal",note:"Sweet and fibre-free",bg:"#ffe3a3"},
+  {id:2,name:"Robusta banana",emoji:"🍌",price:60,cat:"Everyday",note:"Ripe in 2 days",bg:"#fff2a8"},
+  {id:3,name:"Black grapes",emoji:"🍇",price:120,cat:"Everyday",note:"Seedless",bg:"#e3d2f5"},
+  {id:4,name:"Shimla apple",emoji:"🍎",price:180,cat:"Everyday",note:"Crisp and juicy",bg:"#ffd0d0"},
+  {id:5,name:"Nagpur orange",emoji:"🍊",price:90,cat:"Seasonal",note:"Easy to peel",bg:"#ffd9a6"},
+  {id:6,name:"Watermelon",emoji:"🍉",price:30,cat:"Seasonal",note:"Cut on request",bg:"#ffc9d4"},
+  {id:7,name:"Pineapple",emoji:"🍍",price:70,cat:"Seasonal",note:"Peeled on request",bg:"#fff0a0"},
+  {id:8,name:"Pomegranate",emoji:"🍎",price:200,cat:"Premium",note:"Bhagwa variety",bg:"#ffc2cf"},
+  {id:9,name:"Papaya",emoji:"🍈",price:50,cat:"Everyday",note:"Ripe, ready to eat",bg:"#ffe2b8"},
+  {id:10,name:"Strawberries",emoji:"🍓",price:320,cat:"Premium",note:"Fresh from Ooty",bg:"#ffcdd6"},
+  {id:11,name:"Kiwi",emoji:"🥝",price:280,cat:"Premium",note:"Rich in vitamin C",bg:"#d6efb5"},
+  {id:12,name:"Guava",emoji:"🍐",price:80,cat:"Everyday",note:"Pink inside",bg:"#e0f2c2"}
+];
+
+const rupee = n => "₹" + n.toLocaleString("en-IN");
+const $ = id => document.getElementById(id);
+let cart = {}, filter = "All";
+
+try { cart = JSON.parse(localStorage.getItem("cart") || "{}"); } catch(e){ cart = {}; }
+const save = () => { try { localStorage.setItem("cart", JSON.stringify(cart)); } catch(e){} };
+
+function renderFilters(){
+  const cats = ["All", ...new Set(PRODUCTS.map(p => p.cat))];
+  $("filters").innerHTML = cats.map(c =>
+    `<button class="chip" aria-pressed="${c===filter}" data-cat="${c}">${c}</button>`).join("");
+}
+function renderGrid(){
+  const list = PRODUCTS.filter(p => filter==="All" || p.cat===filter);
+  $("grid").innerHTML = list.map(p => `
+    <article class="card">
+      <div class="thumb" style="background:${p.bg}" aria-hidden="true">${p.emoji}</div>
+      <div class="info">
+        <h3>${p.name}</h3><small>${p.note}</small>
+        <div class="row">
+          <span class="price">${rupee(p.price)}<small> /kg</small></span>
+          <button class="add" data-add="${p.id}">Add</button>
+        </div>
+      </div>
+    </article>`).join("");
+}
+function renderCart(){
+  const ids = Object.keys(cart);
+  let sub = 0, n = 0;
+  $("items").innerHTML = ids.length ? ids.map(id => {
+    const p = PRODUCTS.find(x => x.id == id), q = cart[id];
+    sub += p.price * q; n += q;
+    return `<div class="item">
+      <div class="em">${p.emoji}</div>
+      <div><strong>${p.name}</strong>
+        <div class="qty">
+          <button data-dec="${id}" aria-label="Remove half a kilo of ${p.name}">−</button>
+          <span>${q} kg</span>
+          <button data-inc="${id}" aria-label="Add half a kilo of ${p.name}">+</button>
+        </div></div>
+      <strong>${rupee(p.price*q)}</strong></div>`;
+  }).join("") : `<p class="empty">Your cart is empty. Add some fruit to get started.</p>`;
+  const fee = sub && sub < FREE_DELIVERY_ABOVE ? DELIVERY_FEE : 0;
+  $("total").textContent = rupee(sub + fee) + (fee ? ` (incl. ₹${fee} delivery)` : "");
+  $("count").textContent = Number.isInteger(n) ? n : n.toFixed(1);
+  save();
+}
+const STEP = 0.5;
+function change(id, d){
+  cart[id] = Math.round(((cart[id] || 0) + d) * 10) / 10;
+  if (cart[id] <= 0) delete cart[id];
+  renderCart();
+}
+function openCart(open){
+  $("drawer").classList.toggle("open", open);
+  $("overlay").classList.toggle("open", open);
+  $("drawer").setAttribute("aria-hidden", !open);
+  if (open) $("closeCart").focus(); else $("openCart").focus();
+}
+
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.cat){ filter = t.dataset.cat; renderFilters(); renderGrid(); }
+  if (t.dataset.add){ change(t.dataset.add, 1); openCart(true); }
+  if (t.dataset.inc) change(t.dataset.inc, STEP);
+  if (t.dataset.dec) change(t.dataset.dec, -STEP);
+});
+$("openCart").onclick = () => openCart(true);
+$("closeCart").onclick = $("overlay").onclick = () => openCart(false);
+document.addEventListener("keydown", e => { if (e.key === "Escape") openCart(false); });
+
+$("checkout").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("name").value.trim(), phone = $("phone").value.trim(), address = $("address").value.trim();
+  if (!Object.keys(cart).length) return $("msg").textContent = "Add at least one fruit before ordering.";
+  if (!name || !/^\d{10}$/.test(phone.replace(/\D/g,"").slice(-10)) || !address)
+    return $("msg").textContent = "Enter your name, a 10-digit phone number and your delivery address.";
+  $("msg").textContent = "";
+  const lines = Object.keys(cart).map(id => {
+    const p = PRODUCTS.find(x => x.id == id);
+    return `• ${p.name} – ${cart[id]} kg – ${rupee(p.price*cart[id])}`;
+  });
+  const text = `New order\n${lines.join("\n")}\nTotal: ${$("total").textContent}\n\nName: ${name}\nPhone: ${phone}\nAddress: ${address}`;
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
+});
+
+$("year").textContent = new Date().getFullYear();
+renderFilters(); renderGrid(); renderCart();
+</script>
+</body>
+</html>
